@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <title>CRM · Detail Studio Minsk</title>
+  <style>
+    :root {
+      --bg: #0a0a0b; --surface: #121316; --surface-2: #191b20;
+      --text: #f4f5f7; --text-2: #9ea2ae; --muted: #666a76;
+      --border: rgba(255,255,255,.08); --border-2: rgba(255,255,255,.17);
+      --accent: #f05a1a; --accent-hi: #ff6e2e; --accent-s: rgba(240,90,26,.14);
+      --danger: #ff4d4f; --danger-s: rgba(255,77,79,.15);
+      --success: #2ecc71; --success-s: rgba(46,204,113,.14);
+      --warn: #f5a623; --warn-s: rgba(245,166,35,.15);
+      --info: #4da3ff; --info-s: rgba(77,163,255,.14);
+      --prog: #9b7bff; --prog-s: rgba(155,123,255,.15);
+      --tr: .18s cubic-bezier(.2,.8,.2,1);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Arial,sans-serif; font-size: 15px; line-height: 1.48; color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 2px; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .container { width: 100%; max-width: 960px; margin: 0 auto; padding: 0 14px; }
+    @media (min-width: 640px) { .container { padding: 0 24px; } }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 8px 16px; border: 1px solid transparent; font-size: 12px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; text-decoration: none; transition: var(--tr); white-space: nowrap; }
+    .btn-race { background: var(--accent); color: #fff; clip-path: polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%); padding-right: 22px; }
+    .btn-race:hover { background: var(--accent-hi); }
+    .btn-pri { background: var(--accent); color: #fff; }
+    .btn-sec { background: var(--surface-2); color: #fff; border-color: var(--border-2); }
+    .btn-out { background: transparent; color: #fff; border-color: var(--border-2); }
+    .btn-out:hover { border-color: var(--accent); color: var(--accent-hi); }
+    .btn-tg { background: #1e96d1; color: #fff; }
+    .btn-vb { background: #6b59e8; color: #fff; }
+    .btn-full { width: 100%; }
+
+    /* Экран входа */
+    .gate { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px 14px; }
+    .gate-box { width: 100%; max-width: 400px; background: var(--surface); border: 1px solid var(--border-2); border-top: 3px solid var(--accent); padding: 26px 22px; }
+    .field { margin-bottom: 14px; }
+    .field-row { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 500px) { .field-row { grid-template-columns: 1fr 1fr; } }
+    .lbl { display: block; font-size: 11px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); margin-bottom: 5px; }
+    .input, .textarea, .select { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--border-2); background: #0c0d0f; color: var(--text); font-size: 14.5px; }
+    .textarea { min-height: 150px; resize: vertical; line-height: 1.45; }
+    .input:focus, .textarea:focus, .select:focus { outline: none; border-color: var(--accent); }
+    .err { font-size: 12px; color: var(--danger); font-weight: 600; min-height: 16px; margin-top: 4px; }
+
+    /* Шапка и счётчик CRM */
+    .top { position: sticky; top: 0; z-index: 40; background: rgba(10,10,11,.94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 10px 0; }
+    .top-in { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+    .brand-sq { width: 20px; height: 20px; background: var(--accent); clip-path: polygon(0 0,100% 0,80% 100%,0 100%); }
+    .demo-note { background: var(--surface-2); border-bottom: 1px solid var(--border); padding: 7px 0; font-size: 12px; color: var(--text-2); text-align: center; }
+
+    .hero-ret { background: linear-gradient(135deg,#f05a1a 0%,#cc4409 100%); color: #fff; padding: 20px; margin: 18px 0 14px; }
+    .funnel { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .fpill { font-size: 11.5px; font-weight: 700; padding: 4px 9px; background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.18); }
+
+    .tabs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; background: var(--surface); border: 1px solid var(--border); padding: 5px; margin-bottom: 16px; }
+    .tab { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 6px; border: 0; background: var(--surface-2); color: var(--text-2); font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; transition: var(--tr); }
+    .tab[aria-selected="true"] { background: var(--accent); color: #fff; }
+    .tcnt { font-size: 11px; padding: 1px 6px; background: rgba(0,0,0,.35); color: #fff; }
+
+    .grid { display: grid; grid-template-columns: 1fr; gap: 12px; padding-bottom: 42px; }
+    @media (min-width: 760px) { .grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--border-2); padding: 15px; display: flex; flex-direction: column; gap: 10px; }
+    .b-red { border-left-color: var(--danger); } .b-blue { border-left-color: var(--info); }
+    .b-warn { border-left-color: var(--warn); } .b-prog { border-left-color: var(--prog); }
+    .b-green { border-left-color: var(--success); } .b-orange { border-left-color: var(--accent); }
+    .b-muted { border-left-color: var(--muted); opacity: .75; }
+    .row-b { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .badge { font-size: 10.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; padding: 4px 8px; white-space: nowrap; flex-shrink: 0; }
+    .st-pending { background: var(--danger-s); color: var(--danger); }
+    .st-sent { background: var(--info-s); color: var(--info); }
+    .st-replied { background: var(--warn-s); color: var(--warn); }
+    .st-booked { background: var(--prog-s); color: var(--prog); }
+    .st-arrived { background: var(--success-s); color: var(--success); }
+    .st-declined { background: rgba(255,255,255,.07); color: var(--muted); }
+    .st-new { background: var(--accent-s); color: var(--accent-hi); }
+    .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .sel { min-height: 44px; padding: 6px 10px; border: 1px solid var(--border-2); background: var(--surface-2); font-size: 12.5px; font-weight: 700; }
+
+    .slots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 14px; }
+    .slot { min-height: 52px; padding: 10px; border: 1px solid var(--border-2); background: var(--surface-2); text-align: left; }
+    .slot[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-s); box-shadow: inset 3px 0 0 var(--accent); }
+    .modal-bg { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.84); backdrop-filter: blur(5px); display: flex; align-items: flex-end; justify-content: center; padding: 10px; opacity: 0; visibility: hidden; transition: var(--tr); }
+    @media (min-width: 600px) { .modal-bg { align-items: center; } }
+    .modal-bg.open { opacity: 1; visibility: visible; }
+    .modal-dlg { width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border-2); border-top: 3px solid var(--accent); }
+    .modal-hd { position: sticky; top: 0; background: var(--surface); border-bottom: 1px solid var(--border); padding: 13px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .modal-x { width: 44px; height: 44px; border: 1px solid var(--border-2); background: var(--surface-2); font-size: 20px; display: inline-flex; align-items: center; justify-content: center; }
+    .toast { position: fixed; top: 64px; left: 50%; transform: translate(-50%,-14px); z-index: 80; background: var(--accent); color: #fff; padding: 11px 18px; font-size: 13px; font-weight: 750; opacity: 0; pointer-events: none; transition: .22s ease; max-width: calc(100vw - 28px); text-align: center; }
+    .toast.show { opacity: 1; transform: translate(-50%,0); }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- ЭКРАН ВХОДА ПО ПАРОЛЮ -->
+  <div id="view-gate" class="gate">
+    <div class="gate-box">
+      <div style="width:36px;height:2.5px;background:var(--accent);margin-bottom:12px;"></div>
+      <h1 style="margin:0 0 6px;font-size:21px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;">Вход в CRM студии</h1>
+      <p style="margin:0 0 18px;font-size:13.5px;color:var(--text-2);">Доступ к заявкам и базе авто защищён паролем.</p>
+      <form id="login-form">
+        <div class="field"><label class="lbl" for="l-email">Email владельца</label><input id="l-email" type="email" class="input" placeholder="admin@studio.by" autocomplete="username" required /></div>
+        <div class="field"><label class="lbl" for="l-pass">Пароль</label><input id="l-pass" type="password" class="input" placeholder="••••••••" autocomplete="current-password" required /><div id="l-err" class="err" aria-live="polite"></div></div>
+        <button type="submit" id="l-btn" class="btn btn-race btn-full">Войти в кабинет</button>
+      </form>
+      <div id="demo-hint" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);text-align:center;">
+        Режим превью (без Supabase): <strong style="color:var(--accent-hi);">admin@demo.by</strong> / <strong style="color:var(--accent-hi);">2026</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- ОСНОВНОЙ КАБИНЕТ CRM -->
+  <div id="view-crm" hidden>
+    <div id="demo-strip" class="demo-note" hidden>Локальный превью-режим · Вставьте <strong>supabase.url</strong> и <strong>key</strong> в CONFIG для синхронизации между телефонами</div>
+    <nav class="top">
+      <div class="container">
+        <div class="top-in">
+          <span class="brand"><span class="brand-sq"></span>CRM<span style="color:var(--accent-hi);">.</span>DETAIL</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" id="btn-refresh" class="btn btn-out">↻ Обновить</button>
+            <a href="./index.html" target="_blank" class="btn btn-sec">Сайт ↗</a>
+            <button type="button" id="btn-logout" class="btn btn-sec">Выйти</button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container">
+      <div id="crm-hero" class="hero-ret" aria-live="polite"></div>
+
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab" role="tab" aria-selected="true" data-tab="reminders">🔔 Напоминания <span id="c-rem" class="tcnt tabular">0</span></button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="leads">📥 Заявки <span id="c-lds" class="tcnt tabular">0</span></button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="clients">🚗 База <span id="c-cli" class="tcnt tabular">0</span></button>
+      </div>
+
+      <div id="crm-panel"></div>
+    </main>
+  </div>
+
+  <div id="modal" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="m-title" hidden>
+    <div class="modal-dlg">
+      <div class="modal-hd">
+        <h2 id="m-title" style="margin:0;font-size:14px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;">Детали</h2>
+        <button type="button" id="m-close" class="modal-x" aria-label="Закрыть">×</button>
+      </div>
+      <div id="m-body" style="padding:16px 16px 20px;"></div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    // ==================== CONFIG (ВСТАВЬТЕ ТЕ ЖЕ URL И KEY ИЗ SUPABASE, ЧТО В index.html) ====================
+    const CONFIG = {
+      studioName: 'Detail Studio Minsk',
+      currency: 'BYN',
+      supabase: {
+        url: '', // Например: 'https://xxxxxxxxxxxx.supabase.co'
+        key: ''  // Publishable key (sb_publishable_...) или anon key
+      },
+      demoLogin: { email: 'admin@demo.by', pass: '2026' },
+      remStatuses: [
+        { id: 'pending',  label: 'Не отправлено', cls: 'st-pending',  b: 'b-red' },
+        { id: 'sent',     label: 'Отправлено',    cls: 'st-sent',     b: 'b-blue' },
+        { id: 'replied',  label: 'Ответил',       cls: 'st-replied',  b: 'b-warn' },
+        { id: 'booked',   label: 'Записался',     cls: 'st-booked',   b: 'b-prog' },
+        { id: 'arrived',  label: 'Приехал',       cls: 'st-arrived',  b: 'b-green' },
+        { id: 'declined', label: 'Отказался',     cls: 'st-declined', b: 'b-muted' }
+      ],
+      leadStatuses: [
+        { id: 'new',     label: 'Новая',           cls: 'st-new',     b: 'b-orange' },
+        { id: 'measure', label: 'Осмотр назначен', cls: 'st-replied', b: 'b-warn' },
+        { id: 'work',    label: 'В боксе',         cls: 'st-booked',  b: 'b-prog' },
+        { id: 'done',    label: 'Выдана',          cls: 'st-arrived', b: 'b-green' }
+      ],
+      presets: [
+        { id: 'ppf_14',    label: 'Через 14 дн. — осмотр PPF',          days: 14,  reason: 'Контрольный осмотр плёнки PPF',    price: 160 },
+        { id: 'cer_180',   label: 'Через 6 мес. — обновление керамики', days: 180, reason: 'Обновление гидрофоба керамики 9H', price: 380 },
+        { id: 'clean_180', label: 'Через 6 мес. — химчистка и кожа',    days: 180, reason: 'Сезонная химчистка и защита кожи', price: 500 },
+        { id: 'rain_120',  label: 'Через 4 мес. — антидождь',           days: 120, reason: 'Обновление антидождя на стёклах',  price: 140 }
+      ]
+    };
+
+    const hasBackend = () => Boolean(CONFIG.supabase.url && CONFIG.supabase.key);
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const fmt = (n) => Math.round(Number(n) || 0).toLocaleString('ru-RU') + ' ' + CONFIG.currency;
+    const digits = (s) => String(s || '').replace(/\D/g, '');
+    const offsetDate = (days) => { const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate() + days); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+    const ruDate = (iso) => { if (!iso) return '—'; const p = String(iso).slice(0,10).split('-'), m = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек']; return p.length === 3 ? (Number(p[2]) + ' ' + (m[Number(p[1])-1] || p[1]) + ' ' + p[0]) : iso; };
+    let toastT = null;
+    const toast = (m) => { const e = document.getElementById('toast'); e.textContent = m; e.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('show'), 2800); };
+    const copyText = (t) => {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => toast('Текст скопирован')).catch(() => fbCopy(t));
+      else fbCopy(t);
+    };
+    const fbCopy = (t) => { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); toast('Текст скопирован'); } catch (e) {} document.body.removeChild(a); };
+
+    // ==================== SUPABASE API HELPER ====================
+    let authToken = '', activeTab = 'reminders', searchQ = '', pollTimer = null;
+    let leads = [], clients = [];
+
+    function demoSeed() {
+      leads = [
+        { id:1, created_at:offsetDate(0), name:'Артём Савич', phone:'+375 (29) 612-44-18', car:'BMW X6', services_text:'Полировка 2 этапа, Керамика 9H', price_range:'от 1 674 до 2 139 BYN', estimated_mid:1860, consent_reminders:true, status:'new', saved_to_base:false, is_repeat:false },
+        { id:2, created_at:offsetDate(-1), name:'Елена Кравцова', phone:'+375 (44) 701-88-30', car:'Audi Q5', services_text:'Химчистка салона, Защита кожи', price_range:'от 464 до 593 BYN', estimated_mid:516, consent_reminders:true, status:'measure', saved_to_base:false, is_repeat:true }
+      ];
+      clients = [
+        { id:101, name:'Дмитрий Ковалёв', phone:'+375 (29) 640-12-88', car:'BMW X5 (G05)', consent_reminders:true, next_reminder_date:offsetDate(-8), next_reminder_reason:'Обновление гидрофоба керамики 9H (6 мес.)', base_return_price:380, reminder_status:'pending', returned_amount:0, visits:[{ date:offsetDate(-188), service:'Полировка 2 этапа + Керамика 9H', price:2325 }] },
+        { id:102, name:'Анна Волкова', phone:'+375 (44) 519-33-21', car:'Porsche Cayenne', consent_reminders:true, next_reminder_date:offsetDate(-3), next_reminder_reason:'Контрольный осмотр PPF (14 дн.) + антидождь', base_return_price:160, reminder_status:'sent', returned_amount:0, visits:[{ date:offsetDate(-17), service:'PPF капот, бампер, крылья', price:2160 }] },
+        { id:103, name:'Сергей Морозов', phone:'+375 (29) 882-04-55', car:'Audi A6 (C8)', consent_reminders:true, next_reminder_date:offsetDate(-5), next_reminder_reason:'Сезонная химчистка и защита кожи', base_return_price:500, reminder_status:'replied', returned_amount:0, visits:[{ date:offsetDate(-185), service:'Химчистка + защита кожи', price:516 }] },
+        { id:104, name:'Игорь Семёнов', phone:'+375 (29) 177-52-09', car:'Geely Tugella', consent_reminders:true, next_reminder_date:offsetDate(-2), next_reminder_reason:'Обновление антидождя на стёклах', base_return_price:180, reminder_status:'booked', returned_amount:0, visits:[{ date:offsetDate(-122), service:'Полировка 1 этап + Антидождь', price:552 }] },
+        { id:105, name:'Максим Лебедев', phone:'+375 (44) 902-11-40', car:'LiXiang L9', consent_reminders:true, next_reminder_date:offsetDate(-9), next_reminder_reason:'Обновление гидрофоба керамики 9H', base_return_price:420, reminder_status:'arrived', returned_amount:380, visits:[{ date:offsetDate(-4), service:'Обновление керамики (возврат)', price:380 }, { date:offsetDate(-190), service:'PPF + Керамика 9H', price:4050 }] },
+        { id:106, name:'Павел Руденко', phone:'+375 (33) 650-19-07', car:'Mercedes E-Class', consent_reminders:true, next_reminder_date:offsetDate(-12), next_reminder_reason:'Химчистка + пропитка кожи', base_return_price:520, reminder_status:'arrived', returned_amount:470, visits:[{ date:offsetDate(-6), service:'Химчистка + кожа (возврат)', price:470 }] },
+        { id:107, name:'Олег Тихонов', phone:'+375 (29) 551-08-14', car:'VW Passat B8', consent_reminders:false, next_reminder_date:offsetDate(-1), next_reminder_reason:'Обновление антидождя', base_return_price:120, reminder_status:'declined', returned_amount:0, visits:[{ date:offsetDate(-121), service:'Тонировка + антидождь', price:336 }] }
+      ];
+    }
+
+    async function sbFetch(path, opts) {
+      const base = CONFIG.supabase.url.replace(/\/$/, '');
+      const headers = { 'apikey': CONFIG.supabase.key, 'Content-Type': 'application/json' };
+      if (authToken) headers['Authorization'] = 'Bearer ' + authToken;
+      if (opts && opts.prefer) headers['Prefer'] = opts.prefer;
+      const res = await fetch(base + path, { method: (opts && opts.method) || 'GET', headers, body: opts && opts.body ? JSON.stringify(opts.body) : undefined });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.status === 204 ? null : res.json();
+    }
+
+    async function loadFromServer(silent) {
+      if (!hasBackend()) { render(); return; }
+      try {
+        const [lData, cData] = await Promise.all([
+          sbFetch('/rest/v1/leads?select=*&order=created_at.desc'),
+          sbFetch('/rest/v1/clients?select=*&order=created_at.desc')
+        ]);
+        leads = lData || []; clients = cData || [];
+        render();
+        if (!silent) toast('Данные обновлены с сервера');
+      } catch (err) {
+        if (!silent) toast('Ошибка загрузки данных');
+      }
+    }
+
+    // ==================== АВТОРИЗАЦИЯ ====================
+    if (hasBackend()) document.getElementById('demo-hint').hidden = true;
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('l-email').value.trim();
+      const pass = document.getElementById('l-pass').value;
+      const errEl = document.getElementById('l-err'), btn = document.getElementById('l-btn');
+      errEl.textContent = '';
+
+      if (hasBackend()) {
+        btn.disabled = true; btn.textContent = 'Проверка...';
+        try {
+          const base = CONFIG.supabase.url.replace(/\/$/, '');
+          const res = await fetch(base + '/auth/v1/token?grant_type=password', {
+            method: 'POST',
+            headers: { 'apikey': CONFIG.supabase.key, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password: pass })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.access_token) throw new Error(data.error_description || 'Неверный логин или пароль');
+          authToken = data.access_token;
+          document.getElementById('view-gate').hidden = true;
+          document.getElementById('view-crm').hidden = false;
+          await loadFromServer(true);
+          pollTimer = setInterval(() => loadFromServer(true), 20000);
+        } catch (err) {
+          errEl.textContent = 'Неверный email или пароль';
+        }
+        btn.disabled = false; btn.textContent = 'Войти в кабинет';
+      } else {
+        if (email === CONFIG.demoLogin.email && pass === CONFIG.demoLogin.pass) {
+          demoSeed();
+          document.getElementById('demo-strip').hidden = false;
+          document.getElementById('view-gate').hidden = true;
+          document.getElementById('view-crm').hidden = false;
+          render();
+        } else {
+          errEl.textContent = 'Неверные данные (демо: admin@demo.by / 2026)';
+        }
+      }
+    });
+
+    document.getElementById('btn-refresh').addEventListener('click', () => loadFromServer(false));
+    document.getElementById('btn-logout').addEventListener('click', () => {
+      authToken = ''; clearInterval(pollTimer);
+      document.getElementById('view-crm').hidden = true;
+      document.getElementById('view-gate').hidden = false;
+      document.getElementById('l-pass').value = '';
+    });
+
+    // Модалка
+    const mEl = document.getElementById('modal'), mT = document.getElementById('m-title'), mB = document.getElementById('m-body'), mX = document.getElementById('m-close');
+    function openModal(t, html) { mT.textContent = t; mB.innerHTML = html; mEl.hidden = false; document.body.style.overflow = 'hidden'; requestAnimationFrame(() => { mEl.classList.add('open'); mX.focus(); }); }
+    function closeModal() { mEl.classList.remove('open'); document.body.style.overflow = ''; setTimeout(() => { mEl.hidden = true; mB.innerHTML = ''; }, 180); }
+    mX.addEventListener('click', closeModal);
+    mEl.addEventListener('click', (e) => { if (e.target === mEl) closeModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !mEl.hidden) closeModal(); });
+
+    // ==================== РЕНДЕР CRM ====================
+    const heroEl = document.getElementById('crm-hero'), panelEl = document.getElementById('crm-panel'), tabs = document.querySelectorAll('[data-tab]');
+    const rSt = (id) => CONFIG.remStatuses.find((s) => s.id === id) || CONFIG.remStatuses[0];
+    const lSt = (id) => CONFIG.leadStatuses.find((s) => s.id === id) || CONFIG.leadStatuses[0];
+
+    function render() {
+      const arrived = clients.filter((c) => c.reminder_status === 'arrived');
+      const retSum = arrived.reduce((s, c) => s + (Number(c.returned_amount) || 0), 0);
+      const cnt = (st) => clients.filter((c) => c.reminder_status === st).length;
+      const actRem = clients.filter((c) => c.consent_reminders && c.reminder_status !== 'arrived' && c.reminder_status !== 'declined').length;
+      const actLds = leads.filter((l) => l.status !== 'done').length;
+
+      document.getElementById('c-rem').textContent = String(actRem);
+      document.getElementById('c-lds').textContent = String(actLds);
+      document.getElementById('c-cli').textContent = String(clients.length);
+
+      heroEl.innerHTML =
+        '<div style="font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.88;margin-bottom:4px;">Вернулось клиентов по напоминаниям</div>' +
+        '<div style="font-size:clamp(22px,5vw,32px);font-weight:900;line-height:1.15;" class="tabular">' + arrived.length + ' КЛ. · ' + fmt(retSum) + '</div>' +
+        '<div class="funnel tabular">' +
+          '<span class="fpill">Отправлено: ' + cnt('sent') + '</span>' +
+          '<span class="fpill">Ответили: ' + cnt('replied') + '</span>' +
+          '<span class="fpill">Записались: ' + cnt('booked') + '</span>' +
+          '<span class="fpill">Приехали: ' + arrived.length + '</span>' +
+          '<span class="fpill">Отказались: ' + cnt('declined') + '</span>' +
+        '</div>';
+
+      tabs.forEach((b) => b.setAttribute('aria-selected', String(b.getAttribute('data-tab') === activeTab)));
+      if (activeTab === 'reminders') renderRem();
+      else if (activeTab === 'leads') renderLeads();
+      else renderClients();
+    }
+    tabs.forEach((b) => b.addEventListener('click', () => { activeTab = b.getAttribute('data-tab'); render(); }));
+
+    function renderRem() {
+      const ord = { pending:0, sent:1, replied:2, booked:3, arrived:4, declined:5 };
+      const list = clients.slice().sort((a, b) => (ord[a.reminder_status] ?? 9) - (ord[b.reminder_status] ?? 9));
+      panelEl.innerHTML = !list.length ? '<div style="text-align:center;padding:30px;color:var(--text-2);">База напоминаний пока пуста.</div>' :
+        '<div class="grid">' + list.map((c) => {
+          const st = rSt(c.reminder_status), disc = Math.round((c.base_return_price || 350) * 0.9);
+          const opts = CONFIG.remStatuses.map((s) => '<option value="' + s.id + '" ' + (s.id === c.reminder_status ? 'selected' : '') + '>' + esc(s.label) + '</option>').join('');
+          return '<article class="card ' + st.b + '">' +
+            '<div class="row-b"><div><strong style="font-size:16px;display:block;">' + esc(c.name) + '</strong><span style="font-size:12.5px;color:var(--muted);" class="tabular">' + esc(c.phone) + '</span></div><span class="badge ' + st.cls + '">' + esc(st.label) + '</span></div>' +
+            '<div style="display:flex;justify-content:space-between;gap:6px;font-size:14px;font-weight:750;"><span>' + esc(c.car) + '</span><span style="font-size:11.5px;color:' + (c.consent_reminders ? 'var(--success)' : 'var(--danger)') + ';">' + (c.consent_reminders ? '✓ Есть согласие' : '✕ Нет согласия') + '</span></div>' +
+            '<div style="font-size:13px;color:var(--text-2);background:var(--surface-2);padding:10px 12px;border:1px solid var(--border);">' +
+              '<div style="font-weight:650;color:#fff;margin-bottom:3px;">' + esc(c.next_reminder_reason) + '</div>' +
+              '<div class="tabular" style="font-size:12px;color:var(--muted);">' +
+                (c.reminder_status === 'arrived'
+                  ? 'Факт. чек возврата: <strong style="color:var(--success);">' + fmt(c.returned_amount) + '</strong>'
+                  : 'Со скидкой 10%: <strong style="color:var(--accent-hi);">~' + fmt(disc) + '</strong> (вместо ' + fmt(c.base_return_price) + ')') +
+              '</div>' +
+            '</div>' +
+            '<div class="foot"><select class="sel" data-rst="' + c.id + '">' + opts + '</select>' +
+              (c.consent_reminders && c.reminder_status !== 'declined'
+                ? '<div style="display:flex;gap:6px;"><button type="button" class="btn btn-out" data-rb="' + c.id + '">2 тапа</button><button type="button" class="btn btn-pri" data-inv="' + c.id + '">Написать</button></div>'
+                : '<span style="font-size:11.5px;color:var(--muted);">Не беспокоить</span>') +
+            '</div>' +
+          '</article>';
+        }).join('') + '</div>';
+    }
+
+    function renderLeads() {
+      panelEl.innerHTML = !leads.length ? '<div style="text-align:center;padding:30px;color:var(--text-2);">Новых заявок пока нет.</div>' :
+        '<div class="grid">' + leads.map((l) => {
+          const st = lSt(l.status);
+          const opts = CONFIG.leadStatuses.map((s) => '<option value="' + s.id + '" ' + (s.id === l.status ? 'selected' : '') + '>' + esc(s.label) + '</option>').join('');
+          return '<article class="card ' + st.b + '">' +
+            '<div class="row-b"><div><strong style="font-size:16px;display:block;">' + esc(l.name) + '</strong><span style="font-size:12.5px;color:var(--muted);" class="tabular">' + esc(l.phone) + '</span></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;"><span class="badge ' + st.cls + '">' + esc(st.label) + '</span>' + (l.is_repeat ? '<span style="font-size:10.5px;font-weight:750;color:var(--success);">🔁 ПОВТОРНЫЙ</span>' : '') + '</div></div>' +
+            '<div style="font-size:14px;font-weight:750;">' + esc(l.car) + '</div>' +
+            '<div style="font-size:13px;color:var(--text-2);"><div><strong>Услуга:</strong> ' + esc(l.services_text) + '</div><div><strong>Дата:</strong> ' + ruDate(l.created_at) + ' · <span style="color:' + (l.consent_reminders ? 'var(--success)' : 'var(--muted)') + ';">' + (l.consent_reminders ? '✓ Согласие на напоминания' : 'Без напоминаний') + '</span></div></div>' +
+            '<div class="tabular" style="font-size:15px;font-weight:850;color:var(--accent-hi);">' + esc(l.price_range) + '</div>' +
+            '<div class="foot"><select class="sel" data-lst="' + l.id + '">' + opts + '</select>' + (l.saved_to_base ? '<span style="font-size:12px;font-weight:750;color:var(--success);">✓ В БАЗЕ</span>' : '<button type="button" class="btn btn-pri" data-done="' + l.id + '">Выдать и в базу</button>') + '</div>' +
+          '</article>';
+        }).join('') + '</div>';
+    }
+
+    function renderClients() {
+      const q = searchQ.trim().toLowerCase();
+      const list = clients.filter((c) => !q || (c.name + ' ' + c.phone + ' ' + c.car).toLowerCase().indexOf(q) !== -1);
+      panelEl.innerHTML =
+        '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;"><input id="crm-q" type="search" class="input" style="flex:1;min-width:200px;" placeholder="Поиск: имя, телефон или авто..." value="' + esc(searchQ) + '" /><button type="button" class="btn btn-pri" id="add-c">+ Добавить авто</button></div>' +
+        '<div class="grid">' + list.map((c) => {
+          const st = rSt(c.reminder_status), vs = Array.isArray(c.visits) ? c.visits : [];
+          return '<article class="card ' + st.b + '" style="cursor:pointer;" data-cli="' + c.id + '">' +
+            '<div class="row-b"><div><strong style="font-size:16px;display:block;">' + esc(c.name) + '</strong><span style="font-size:12.5px;color:var(--muted);" class="tabular">' + esc(c.phone) + '</span></div><span class="badge ' + st.cls + '">' + esc(st.label) + '</span></div>' +
+            '<div style="font-size:14px;font-weight:750;">' + esc(c.car) + '</div>' +
+            '<div style="font-size:13px;color:var(--text-2);">' + (vs[0] ? '<div><strong>Последнее:</strong> ' + esc(vs[0].service) + ' (' + ruDate(vs[0].date) + ')</div>' : '') + '<div>Визитов: ' + vs.length + ' · ' + (c.consent_reminders ? '<span style="color:var(--success);">✓ Согласие</span>' : 'Без напоминаний') + '</div></div>' +
+          '</article>';
+        }).join('') + '</div>';
+      const qi = document.getElementById('crm-q');
+      if (qi) qi.addEventListener('input', () => { searchQ = qi.value; renderClients(); const a = document.getElementById('crm-q'); if (a) { a.focus(); a.setSelectionRange(a.value.length, a.value.length); } });
+      document.getElementById('add-c').addEventListener('click', openAddClient);
+    }
+
+    // ==================== МУТАЦИИ (С СИНХРОНИЗАЦИЕЙ В SUPABASE) ====================
+    async function saveClientPatch(id, patch) {
+      const c = clients.find((x) => String(x.id) === String(id));
+      if (c) Object.assign(c, patch);
+      if (hasBackend()) {
+        try { await sbFetch('/rest/v1/clients?id=eq.' + encodeURIComponent(id), { method: 'PATCH', body: patch, prefer: 'return=minimal' }); }
+        catch (e) { toast('Не удалось сохранить в базу'); }
+      }
+      render();
+    }
+    async function saveLeadPatch(id, patch) {
+      const l = leads.find((x) => String(x.id) === String(id));
+      if (l) Object.assign(l, patch);
+      if (hasBackend()) {
+        try { await sbFetch('/rest/v1/leads?id=eq.' + encodeURIComponent(id), { method: 'PATCH', body: patch, prefer: 'return=minimal' }); }
+        catch (e) { toast('Не удалось обновить заявку'); }
+      }
+      render();
+    }
+    async function insertClient(row) {
+      if (hasBackend()) {
+        try {
+          const created = await sbFetch('/rest/v1/clients', { method: 'POST', body: row, prefer: 'return=representation' });
+          if (created && created[0]) clients.unshift(created[0]);
+        } catch (e) { toast('Ошибка добавления в базу'); return; }
+      } else {
+        row.id = Date.now(); clients.unshift(row);
+      }
+      render();
+    }
+    async function insertLead(row) {
+      if (hasBackend()) {
+        try {
+          const created = await sbFetch('/rest/v1/leads', { method: 'POST', body: row, prefer: 'return=representation' });
+          if (created && created[0]) leads.unshift(created[0]);
+        } catch (e) { toast('Ошибка создания заявки'); return; }
+      } else {
+        row.id = Date.now(); row.created_at = offsetDate(0); leads.unshift(row);
+      }
+      render();
+    }
+
+    // Короткое сообщение (5 строк, целиком видно без скролла + однозначная цена со скидкой + строка отказа)
+    function openInvite(id) {
+      const c = clients.find((x) => String(x.id) === String(id)); if (!c) return;
+      const disc = Math.round((c.base_return_price || 350) * 0.9), tel = digits(c.phone);
+      const msg =
+        'Добрый день, ' + c.name.split(' ')[0] + '! ' + CONFIG.studioName + '.\n' +
+        c.next_reminder_reason + ' для ' + c.car + '.\n' +
+        'Цена с вашей скидкой 10% — ~' + fmt(disc) + ' (вместо ' + fmt(c.base_return_price) + ').\n' +
+        'Записаться в 2 клика: https://detailminsk.by/go/' + c.id + '\n' +
+        'Если напоминания неактуальны — напишите «Стоп».';
+      openModal('Приглашение клиенту',
+        '<div class="field"><label class="lbl" for="inv-t">Короткий текст (виден целиком)</label><textarea id="inv-t" class="textarea">' + esc(msg) + '</textarea></div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;"><a id="itg" href="https://t.me/+' + tel + '" target="_blank" rel="noopener" class="btn btn-tg">✈️ Telegram</a><a id="ivb" href="viber://chat?number=%2B' + tel + '" class="btn btn-vb">💬 Viber</a></div>' +
+        '<div style="display:flex;gap:8px;"><button type="button" id="icp" class="btn btn-sec" style="flex:1;">Скопировать</button><button type="button" id="isnt" class="btn btn-pri" style="flex:1;">Отправлено ✓</button></div>'
+      );
+      const cp = () => copyText(document.getElementById('inv-t').value);
+      document.getElementById('icp').addEventListener('click', cp);
+      document.getElementById('itg').addEventListener('click', cp);
+      document.getElementById('ivb').addEventListener('click', cp);
+      document.getElementById('isnt').addEventListener('click', async () => { closeModal(); await saveClientPatch(c.id, { reminder_status: 'sent' }); toast('Статус: Отправлено'); });
+    }
+
+    function openArrived(id) {
+      const c = clients.find((x) => String(x.id) === String(id)); if (!c) return;
+      const disc = Math.round((c.base_return_price || 350) * 0.9);
+      openModal('Клиент приехал · Факт. сумма',
+        '<p style="margin:0 0 12px;font-size:13.5px;color:var(--text-2);"><strong>' + esc(c.name) + '</strong> (' + esc(c.car) + '). Сумма сразу обновит главный счётчик возвратов.</p>' +
+        '<form id="arr-f"><div class="field"><label class="lbl" for="asum">Фактический чек (BYN) *</label><input id="asum" type="number" min="1" class="input tabular" value="' + disc + '" required /></div><button type="submit" class="btn btn-race btn-full">Подтвердить возврат</button></form>'
+      );
+      document.getElementById('arr-f').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const sum = Number(document.getElementById('asum').value) || 0;
+        const vs = Array.isArray(c.visits) ? [{ date: offsetDate(0), service: c.next_reminder_reason + ' (возврат)', price: sum }, ...c.visits] : [{ date: offsetDate(0), service: c.next_reminder_reason, price: sum }];
+        closeModal();
+        await saveClientPatch(c.id, { reminder_status: 'arrived', returned_amount: sum, visits: vs });
+        toast('Возврат учтён: +' + fmt(sum));
+      });
+    }
+
+    function openTwoTap(id) {
+      const c = clients.find((x) => String(x.id) === String(id)); if (!c) return;
+      const disc = Math.round((c.base_return_price || 350) * 0.9);
+      const slots = [{ id:'s1', t:'Завтра · 10:00' }, { id:'s2', t:'Завтра · 15:00' }, { id:'s3', t:ruDate(offsetDate(2)).slice(0,6) + ' · 11:00' }, { id:'s4', t:ruDate(offsetDate(3)).slice(0,6) + ' · 14:00' }];
+      let pick = slots[0].t;
+      openModal('👤 Экран клиента · Запись в 2 тапа',
+        '<div style="background:var(--surface-2);border-left:4px solid var(--accent);padding:12px;margin-bottom:12px;">' +
+          '<div style="font-weight:850;text-transform:uppercase;margin-bottom:4px;">' + esc(c.name.split(' ')[0]) + ', запись на ' + esc(c.car) + '</div>' +
+          '<div style="font-size:13px;color:var(--text-2);margin-bottom:5px;">' + esc(c.next_reminder_reason) + '</div>' +
+          '<div style="font-size:13.5px;">Цена с вашей скидкой 10% — <strong class="tabular" style="color:var(--accent-hi);">~' + fmt(disc) + '</strong> <span style="font-size:12px;color:var(--muted);">(вместо ' + fmt(c.base_return_price) + ')</span></div>' +
+        '</div>' +
+        '<div id="rbs" class="slots">' + slots.map((s, i) => '<button type="button" class="slot" data-st="' + esc(s.t) + '" aria-pressed="' + (i===0) + '"><strong>' + esc(s.t) + '</strong></button>').join('') + '</div>' +
+        '<button type="button" id="rbgo" class="btn btn-race btn-full">Записаться в 1 клик ✓</button>' +
+        '<div style="margin-top:12px;text-align:center;"><button type="button" id="rbno" style="background:none;border:0;color:var(--muted);text-decoration:underline;font-size:12px;">Отказаться от напоминаний</button></div>'
+      );
+      document.getElementById('rbs').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-st]'); if (!b) return; pick = b.getAttribute('data-st');
+        document.querySelectorAll('#rbs .slot').forEach((x) => x.setAttribute('aria-pressed', String(x.getAttribute('data-st') === pick)));
+      });
+      document.getElementById('rbgo').addEventListener('click', async () => {
+        closeModal();
+        await saveClientPatch(c.id, { reminder_status: 'booked' });
+        await insertLead({ name: c.name, phone: c.phone, car: c.car, services_text: c.next_reminder_reason + ' (' + pick + ')', price_range: '~' + fmt(disc) + ' (со скидкой 10%)', estimated_mid: disc, consent_pd: true, consent_reminders: true, status: 'new', saved_to_base: false, is_repeat: true });
+        toast('Статус «Записался» + заявка в списке');
+      });
+      document.getElementById('rbno').addEventListener('click', async () => {
+        closeModal(); await saveClientPatch(c.id, { consent_reminders: false, reminder_status: 'declined' }); toast('Клиент отказался от напоминаний');
+      });
+    }
+
+    function openDoneLead(id) {
+      const l = leads.find((x) => String(x.id) === String(id)); if (!l) return;
+      const opts = CONFIG.presets.map((p) => '<option value="' + p.id + '">' + esc(p.label) + '</option>').join('');
+      openModal('Выдать авто и внести в базу',
+        '<form id="dlf"><div class="field"><label class="lbl" for="dls">Фактический чек (BYN) *</label><input id="dls" type="number" class="input tabular" value="' + Math.round(l.estimated_mid || 400) + '" required /></div><div class="field"><label class="lbl" for="dlr">Напоминание (при наличии согласия)</label><select id="dlr" class="select">' + opts + '</select></div><button type="submit" class="btn btn-race btn-full">Сохранить в базу</button></form>'
+      );
+      document.getElementById('dlf').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const sum = Number(document.getElementById('dls').value) || 0;
+        const pr = CONFIG.presets.find((p) => p.id === document.getElementById('dlr').value) || CONFIG.presets[1];
+        closeModal();
+        await saveLeadPatch(l.id, { status: 'done', saved_to_base: true });
+        const visit = { date: offsetDate(0), service: l.services_text, price: sum };
+        const ph = digits(l.phone), ex = clients.find((c) => digits(c.phone) === ph && ph.length >= 9);
+        if (ex) {
+          const vs = Array.isArray(ex.visits) ? [visit, ...ex.visits] : [visit];
+          const p = { visits: vs, consent_reminders: ex.consent_reminders || l.consent_reminders };
+          if (l.is_repeat) { p.reminder_status = 'arrived'; p.returned_amount = sum; }
+          await saveClientPatch(ex.id, p);
+        } else {
+          await insertClient({ name: l.name, phone: l.phone, car: l.car, consent_reminders: Boolean(l.consent_reminders), next_reminder_date: offsetDate(pr.days), next_reminder_reason: pr.reason, base_return_price: pr.price, reminder_status: l.consent_reminders ? 'pending' : 'declined', returned_amount: 0, visits: [visit] });
+        }
+        toast('Сохранено в базу авто');
+      });
+    }
+
+    function openAddClient() {
+      const opts = CONFIG.presets.map((p) => '<option value="' + p.id + '">' + esc(p.label) + '</option>').join('');
+      openModal('Добавить авто в базу',
+        '<form id="ncf">' +
+          '<div class="field-row"><div class="field"><label class="lbl" for="ncn">Имя *</label><input id="ncn" class="input" required /></div><div class="field"><label class="lbl" for="ncp">Телефон *</label><input id="ncp" class="input" required /></div></div>' +
+          '<div class="field-row"><div class="field"><label class="lbl" for="ncc">Авто *</label><input id="ncc" class="input" required /></div><div class="field"><label class="lbl" for="ncs">Сумма (BYN)</label><input id="ncs" type="number" class="input tabular" value="900" /></div></div>' +
+          '<div class="field"><label class="lbl" for="ncv">Услуга *</label><input id="ncv" class="input" placeholder="Полировка + Керамика 9H" required /></div>' +
+          '<div class="field"><label class="lbl" for="ncr">Напоминание</label><select id="ncr" class="select">' + opts + '</select></div>' +
+          '<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:14px;color:var(--text-2);"><input type="checkbox" id="ncok" checked style="width:18px;height:18px;accent-color:var(--accent);" /> Есть согласие клиента на напоминания</label>' +
+          '<button type="submit" class="btn btn-race btn-full">Сохранить</button>' +
+        '</form>'
+      );
+      document.getElementById('ncf').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('ncn').value.trim(), phone = document.getElementById('ncp').value.trim();
+        const car = document.getElementById('ncc').value.trim(), srv = document.getElementById('ncv').value.trim();
+        if (!name || !car || !srv) return;
+        const sum = Number(document.getElementById('ncs').value) || 0, ok = document.getElementById('ncok').checked;
+        const pr = CONFIG.presets.find((p) => p.id === document.getElementById('ncr').value) || CONFIG.presets[1];
+        closeModal();
+        await insertClient({ name, phone, car, consent_reminders: ok, next_reminder_date: offsetDate(pr.days), next_reminder_reason: pr.reason, base_return_price: pr.price, reminder_status: ok ? 'pending' : 'declined', returned_amount: 0, visits: [{ date: offsetDate(0), service: srv, price: sum }] });
+        toast('Авто добавлено в базу');
+      });
+    }
+
+    function openClientHist(id) {
+      const c = clients.find((x) => String(x.id) === String(id)); if (!c) return;
+      const vs = Array.isArray(c.visits) ? c.visits : [];
+      openModal(c.name + ' · ' + c.car,
+        '<div style="font-size:13px;color:var(--text-2);margin-bottom:12px;">' + esc(c.phone) + ' · ' + (c.consent_reminders ? '<strong style="color:var(--success);">Есть согласие на напоминания</strong>' : '<strong style="color:var(--danger);">Отказ от напоминаний</strong>') + '</div>' +
+        '<div style="display:flex;flex-direction:column;gap:8px;">' + vs.map((v) => '<div style="background:var(--surface-2);border:1px solid var(--border);padding:11px;font-size:13.5px;"><div style="display:flex;justify-content:space-between;font-weight:750;"><span>' + esc(v.service) + '</span><span class="tabular" style="color:var(--accent-hi);">' + fmt(v.price) + '</span></div><div style="font-size:12px;color:var(--muted);margin-top:2px;">' + ruDate(v.date) + '</div></div>').join('') + '</div>'
+      );
+    }
+
+    panelEl.addEventListener('change', async (e) => {
+      const rs = e.target.closest('[data-rst]');
+      if (rs) {
+        const id = rs.getAttribute('data-rst');
+        if (rs.value === 'arrived') { openArrived(id); render(); return; }
+        const p = { reminder_status: rs.value };
+        if (rs.value === 'declined') p.consent_reminders = false;
+        await saveClientPatch(id, p); toast('Статус обновлён'); return;
+      }
+      const ls = e.target.closest('[data-lst]');
+      if (ls) { await saveLeadPatch(ls.getAttribute('data-lst'), { status: ls.value }); toast('Статус заявки обновлён'); }
+    });
+    panelEl.addEventListener('click', (e) => {
+      const inv = e.target.closest('[data-inv]'); if (inv) { openInvite(inv.getAttribute('data-inv')); return; }
+      const rb = e.target.closest('[data-rb]'); if (rb) { openTwoTap(rb.getAttribute('data-rb')); return; }
+      const dn = e.target.closest('[data-done]'); if (dn) { openDoneLead(dn.getAttribute('data-done')); return; }
+      const cl = e.target.closest('[data-cli]'); if (cl) openClientHist(cl.getAttribute('data-cli'));
+    });
+  })();
+  </script>
+</body>
+</html>
